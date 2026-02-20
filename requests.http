@@ -99,3 +99,48 @@ Content-Type: application/json
     }
   }
 }
+
+### Alimenter catalogue_produits par reindex
+
+POST http://localhost:9200/_reindex
+Content-Type: application/json
+
+{
+  "source": { "index": "kibana_sample_data_ecommerce" },
+  "dest":
+  { "index": "catalogue_produits" },
+  "script": {
+    "lang": "painless"
+  }
+}
+
+### Fuzzy search : tester 'shooes' puis 'addidas'
+GET http://localhost:9200/catalogue_produits/_search
+Content-Type: application/json
+
+{"query": {
+  "multi_match": {
+    "query": "shooes",
+    "fields": ["product_name"],
+    "fuzziness": "AUTO",
+    "prefix_length": 1
+  }
+},
+  "_source": ["product_name", "category", "price"],
+  "size": 10
+}
+
+### Autocomplete : tester 'shi', 'ru', 'wat' :
+
+GET http://localhost:9200/catalogue_produits/_search
+Content-Type: application/json
+
+{
+"query": {
+"match": {
+"product_name.autocomplete": { "query": "shi" }
+}
+},
+"_source": ["product_name", "category", "price"],
+"size": 10
+}
