@@ -1,0 +1,45 @@
+### Requête bool : match + filter + must_not + sort
+POST http://localhost:9200/kibana_sample_data_ecommerce/_search
+Content-Type: application/json
+
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "match": {
+            "products.product_name": "shirt"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "term": {
+            "category.keyword": "Men's Clothing"
+          }
+        },
+        {
+          "range": {
+            "products.price": {
+              "lte": 200
+            }
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "range": {
+            "products.price": {
+              "gt": 200
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sort": [
+    { "_score": "desc" },
+    { "order_date": "desc" }
+  ],
+  "size": 10
+}
